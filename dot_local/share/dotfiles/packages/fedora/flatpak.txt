@@ -1,4 +1,5 @@
 com.github.finefindus.eyedropper
+com.github.PintaProject.Pinta
 com.obsproject.Studio
 com.spotify.Client
 com.usebruno.Bruno
