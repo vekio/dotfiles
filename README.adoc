@@ -7,3 +7,15 @@ Personal Fedora configuration managed with https://www.chezmoi.io/[chezmoi].
 ----
 curl -fsSL https://git.casta.me/alberto/dotfiles/raw/branch/main/bootstrap.sh | bash
 ----
+
+== Manage software
+
+Edit the lists in `dot_local/share/dotfiles/packages/fedora/` and run
+`workstation apply` to apply them:
+
+* `dnf.txt` and `flatpak.txt`: packages and applications to install.
+* `dnf-remove.txt` and `flatpak-remove.txt`: packages and applications to remove
+  if installed. Flatpak lists manage the system installation.
+
+Removing an entry from an install list does not uninstall it. Move it to the
+corresponding removal list to remove it on this and other machines.

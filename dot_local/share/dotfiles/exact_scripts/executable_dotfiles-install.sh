@@ -69,7 +69,7 @@ remove_dnf_packages() {
     done < <(read_package_file "$PACKAGES_DIR/dnf-remove.txt")
   )
 
-  (( ${#packages[@]} == 0 )) && return
+  (( ${#packages[@]} == 0 )) && return 0
 
   info "Removing conflicting packages"
   sudo dnf remove -y "${packages[@]}"
@@ -85,10 +85,31 @@ install_dnf_packages() {
   sudo dnf install -y "${packages[@]}"
 }
 
+remove_flatpak_apps() {
+  local app
+  local apps=()
+  local installed_apps=()
+
+  mapfile -t apps < <(read_package_file "$PACKAGES_DIR/flatpak-remove.txt")
+
+  for app in "${apps[@]}"; do
+    if flatpak info --system "$app" >/dev/null 2>&1; then
+      installed_apps+=("$app")
+    fi
+  done
+
+  (( ${#installed_apps[@]} == 0 )) && return 0
+
+  info "Removing Flatpak applications"
+  sudo flatpak uninstall --system --noninteractive "${installed_apps[@]}"
+}
+
 install_flatpak_apps() {
   local apps=()
 
   command -v flatpak >/dev/null || sudo dnf install -y flatpak
+
+  remove_flatpak_apps
 
   sudo flatpak remote-add \
     --if-not-exists \
@@ -96,7 +117,7 @@ install_flatpak_apps() {
     https://dl.flathub.org/repo/flathub.flatpakrepo
 
   mapfile -t apps < <(read_package_file "$PACKAGES_DIR/flatpak.txt")
-  (( ${#apps[@]} == 0 )) && return
+  (( ${#apps[@]} == 0 )) && return 0
 
   info "Installing Flatpak applications"
   sudo flatpak install -y --system flathub "${apps[@]}"
