@@ -16,6 +16,8 @@ gum
 jetbrains-mono-fonts
 jq
 just
+libheif-freeworld
+libheif-tools
 neovim
 pcsc-lite
 pcsc-lite-ccid
