@@ -22,3 +22,9 @@ Host dione
 	User alberto
 	Port 22
 # <<< vek-ssh-alias dione <<<
+# >>> vek-ssh-alias pandora >>>
+Host pandora
+	HostName pandora.home.arpa
+	User root
+	Port 22
+# <<< vek-ssh-alias pandora <<<
