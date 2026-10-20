@@ -17,5 +17,5 @@ alias ll='ls -Ahl'
 # Tools
 alias reload='exec fish'
 alias dotfiles='zed (chezmoi source-path)'
-alias path='printf "%s\n" $PATH'
+alias pathlist='printf "%s\n" $PATH'
 alias vim='nvim'
