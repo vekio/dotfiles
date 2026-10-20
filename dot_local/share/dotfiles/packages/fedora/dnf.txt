@@ -11,6 +11,7 @@ fish
 fzf
 ghostty
 git
+git-lfs
 gnupg2-scdaemon
 gum
 jetbrains-mono-fonts
