@@ -10,6 +10,7 @@ fido2-tools
 fish
 fzf
 ghostty
+gimp
 git
 git-lfs
 gnupg2-scdaemon
