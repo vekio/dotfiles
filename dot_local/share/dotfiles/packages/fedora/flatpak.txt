@@ -7,4 +7,5 @@ io.dbeaver.DBeaverCommunity
 io.github.Faugus.faugus-launcher
 io.github.getnf.embellish
 org.prismlauncher.PrismLauncher
+org.telegram.desktop
 org.videolan.VLC
