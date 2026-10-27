@@ -1,4 +1,6 @@
 {
+  "use_podman": true,
+
   "theme": {
     "mode": "system",
     "light": "Gruvbox Light Hard",
@@ -141,7 +143,6 @@
     "dock": "right",
     "default_width": 340,
     "tree_view": true,
-    "folder_icons": false,
     "group_by": "staging"
   },
 
@@ -154,7 +155,7 @@
   "agent_servers": {
     "codex-acp": {
       "default_config_options": {
-        "model": "gpt-6-sol",
+        "model": "gpt-6.1-sol",
         "reasoning_effort": "medium",
         "mode": "auto"
       },
