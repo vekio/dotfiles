@@ -1,8 +1,12 @@
+[env]
+GOPRIVATE = "git.casta.me"
+
 [tools]
 node = "lts"
 pnpm = "latest"
 usage = "latest"
 go = "latest"
+golangci-lint = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 "go:github.com/go-delve/delve/cmd/dlv" = "latest"
 opentofu = "latest"
@@ -11,7 +15,7 @@ uv = "latest"
 ansible = "latest"
 task = "latest"
 "go:github.com/danielmiessler/fabric/cmd/fabric" = "latest"
-"go:github.com/vekio/vek/cmd/vek" = { version = "latest", minimum_release_age = "0s" }
+"go:git.casta.me/alberto/vek/cmd/vek" = { version = "latest", minimum_release_age = "0s" }
 "go:github.com/vekio/overmind/cmd/overmind" = { version = "latest", minimum_release_age = "0s" }
 "npm:@openai/codex" = "latest"
 "npm:wrangler" = "latest"
