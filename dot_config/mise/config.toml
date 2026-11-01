@@ -15,7 +15,7 @@ uv = "latest"
 ansible = "latest"
 task = "latest"
 "go:github.com/danielmiessler/fabric/cmd/fabric" = "latest"
-"go:git.casta.me/alberto/vek/cmd/vek" = { version = "latest", minimum_release_age = "0s" }
+"forgejo:alberto/vek" = { version = "latest", api_url = "https://git.casta.me/api/v1", bin = "vek", minimum_release_age = "0s" }
 "go:github.com/vekio/overmind/cmd/overmind" = { version = "latest", minimum_release_age = "0s" }
 "npm:@openai/codex" = "latest"
 "npm:wrangler" = "latest"
