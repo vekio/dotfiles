@@ -2,7 +2,7 @@
 # Source: https://github.com/rwxrob/dot/blob/main/.bashrc
 # Keep the Git branch icon.
 
-add_newline = true
+add_newline = false
 format = '''
 [╔](dimmed green) $username$hostname[:](green)$directory( [\(](green)$git_branch$git_status$git_state[\)](green))$cmd_duration
 [╚](dimmed green) $character'''
@@ -19,11 +19,12 @@ style = "blue"
 format = "[$hostname]($style)"
 
 [directory]
-truncation_length = 3
-truncation_symbol = "…/"
+truncation_length = 0
 truncate_to_repo = true
 style = "purple"
 format = "[$path]($style)[$read_only]($read_only_style)"
+repo_root_style = "purple"
+repo_root_format = "[$repo_root]($repo_root_style)[$read_only]($read_only_style)"
 
 # Worktree prefix disabled. To restore it, uncomment this module and add
 # ${custom.worktree} before $directory in the top-level format.
