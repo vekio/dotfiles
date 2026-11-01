@@ -65,6 +65,9 @@
   },
 
   "languages": {
+    "Go": {
+      "language_servers": ["gopls", "golangci-lint", "..."]
+    },
     "HTML": {
       "tab_size": 2,
       "hard_tabs": false
@@ -95,6 +98,20 @@
     },
     "AsciiDoc": {
       "soft_wrap": "editor_width"
+    }
+  },
+
+  "lsp": {
+    "golangci-lint": {
+      "initialization_options": {
+        "command": [
+          "golangci-lint",
+          "run",
+          "--output.json.path=stdout",
+          "--show-stats=false",
+          "--output.text.path="
+        ]
+      }
     }
   },
 
