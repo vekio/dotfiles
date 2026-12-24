@@ -1,6 +1,7 @@
 com.github.finefindus.eyedropper
 com.github.PintaProject.Pinta
 com.obsproject.Studio
+com.overwolf.curseforge
 com.spotify.Client
 com.usebruno.Bruno
 io.dbeaver.DBeaverCommunity
