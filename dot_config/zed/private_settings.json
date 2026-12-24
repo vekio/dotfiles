@@ -171,8 +171,11 @@
 
   "agent_servers": {
     "codex-acp": {
+      "favorite_config_option_values": {
+        "model": ["gpt-6.2-sol"]
+      },
       "default_config_options": {
-        "model": "gpt-6.1-sol",
+        "model": "gpt-6.2-sol",
         "reasoning_effort": "medium",
         "mode": "auto"
       },
