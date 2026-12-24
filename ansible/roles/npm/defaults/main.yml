@@ -1,0 +1,3 @@
+---
+npm_prefix: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local"
+npm_tools: []

@@ -1,0 +1,29 @@
+---
+- name: Update installed npm tools
+  environment:
+    NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
+  block:
+    - name: Check which managed npm tools are installed
+      ansible.builtin.stat:
+        path: "{{ npm_prefix }}/lib/node_modules/{{ item }}/package.json"
+      loop: "{{ npm_tools }}"
+      register: npm_packages
+
+    - name: Check for updates to each installed tool
+      ansible.builtin.command:
+        argv: [npm, outdated, --global, --json, "{{ package }}"]
+      loop: "{{ npm_packages.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+      loop_control:
+        loop_var: package
+      register: npm_checks
+      check_mode: false
+      changed_when: ansible_check_mode and package in (npm_checks.stdout | from_json)
+      failed_when: npm_checks.rc not in [0, 1] or 'error' in (npm_checks.stdout | from_json)
+
+    - name: Update each outdated tool
+      ansible.builtin.command:
+        argv: [npm, update, --global, "{{ item.package }}"]
+      loop: "{{ npm_checks.results }}"
+      loop_control:
+        label: "{{ item.package }}"
+      when: not ansible_check_mode and item.package in (item.stdout | from_json)

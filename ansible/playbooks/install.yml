@@ -1,0 +1,11 @@
+---
+- name: Install local tools
+  hosts: localhost
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: Install npm tools
+      ansible.builtin.import_role:
+        name: npm
+        tasks_from: install

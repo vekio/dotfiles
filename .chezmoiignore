@@ -1,3 +1,5 @@
 bootstrap.sh
 README.adoc
 LICENSE
+ansible
+ansible/**

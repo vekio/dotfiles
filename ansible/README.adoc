@@ -1,0 +1,21 @@
+= Local installation
+
+Run from this directory with Ansible (including `community.general`) and Node.js
+with npm on your PATH. Both are provided by the repository's mise configuration.
+
+[source,bash]
+----
+ansible-playbook playbooks/install.yml
+devcontainer --version
+----
+
+The install playbook installs missing tools for the current user, with
+executables in `~/.local/bin`. Add npm tools to `inventories/host_vars/localhost.yml`.
+
+To update the tools in that list that are already installed, run
+`ansible-playbook playbooks/update.yml`.
+
+Pass `--check` to either playbook to preview its changes.
+
+The playbooks call the corresponding `install` or `update` tasks in the
+`roles/npm` role.

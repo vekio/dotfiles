@@ -1,0 +1,9 @@
+---
+- name: Install missing npm tools
+  community.general.npm:
+    name: "{{ item }}"
+    global: true
+    state: present
+  environment:
+    NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
+  loop: "{{ npm_tools }}"
