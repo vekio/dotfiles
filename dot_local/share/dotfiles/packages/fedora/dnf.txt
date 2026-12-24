@@ -28,6 +28,7 @@ podman-compose
 ramalama
 rclone
 ripgrep
+seahorse
 starship
 tmux
 unrar
