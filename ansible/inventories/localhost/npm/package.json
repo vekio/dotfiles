@@ -1,0 +1,9 @@
+{
+  "name": "dotfiles-cli",
+  "private": true,
+  "dependencies": {
+    "@devcontainers/cli": "0.93.0",
+    "@openai/codex": "0.180.0",
+    "wrangler": "4.177.0"
+  }
+}

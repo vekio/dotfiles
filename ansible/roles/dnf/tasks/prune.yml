@@ -1,0 +1,7 @@
+---
+- name: Remove explicitly listed DNF packages
+  ansible.builtin.dnf5:
+    name: "{{ dnf_remove_packages }}"
+    state: absent
+  become: true
+  when: dnf_remove_packages | length > 0

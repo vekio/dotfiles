@@ -1,0 +1,93 @@
+---
+- name: Detect the local architecture
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - hardware
+    filter: ansible_architecture
+
+- name: Check that the Linux architecture has a supported Go download
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.architecture in go_architectures
+  vars:
+    go_architectures: [x86_64, aarch64]
+
+- name: Get the Go release index
+  ansible.builtin.uri:
+    url: https://go.dev/dl/?mode=json
+    return_content: true
+  check_mode: false
+  register: go_index
+
+- name: Manage the latest stable Go release
+  vars:
+    go_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
+    go_release: "{{ go_index.json | selectattr('stable') | first }}"
+    go_archive: "{{ go_release.files | selectattr('os', 'equalto', 'linux') | selectattr('arch', 'equalto', go_arch) | selectattr('kind', 'equalto', 'archive') | first }}"
+    go_release_dir: "{{ go_home }}/{{ go_release.version }}"
+  block:
+    - name: Check for the downloaded Go release
+      ansible.builtin.stat:
+        path: "{{ go_release_dir }}/bin/go"
+      register: go_release_binary
+
+    - name: Preview the Go download
+      ansible.builtin.debug:
+        msg: "Would install {{ go_release.version }} from {{ go_archive.filename }}"
+      changed_when: true
+      when: ansible_check_mode and not go_release_binary.stat.exists
+
+    - name: Download and extract the Go release
+      when: not ansible_check_mode and not go_release_binary.stat.exists
+      block:
+        - name: Create the Go release directory
+          ansible.builtin.file:
+            path: "{{ go_home }}"
+            state: directory
+            mode: "0755"
+
+        - name: Create a staging directory for the Go download
+          ansible.builtin.tempfile:
+            path: "{{ go_home }}"
+            state: directory
+          register: go_stage
+
+        - name: Download and verify the official Go archive
+          ansible.builtin.get_url:
+            url: "https://go.dev/dl/{{ go_archive.filename }}"
+            dest: "{{ go_stage.path }}/{{ go_archive.filename }}"
+            checksum: "sha256:{{ go_archive.sha256 }}"
+            mode: "0644"
+
+        - name: Extract the Go archive into staging
+          ansible.builtin.unarchive:
+            src: "{{ go_stage.path }}/{{ go_archive.filename }}"
+            dest: "{{ go_stage.path }}"
+            remote_src: true
+
+        - name: Publish the extracted Go release
+          ansible.builtin.command:
+            argv: [mv, -nT, "{{ go_stage.path }}/go", "{{ go_release_dir }}"]
+            creates: "{{ go_release_dir }}/bin/go"
+      always:
+        - name: Remove the Go staging directory
+          ansible.builtin.file:
+            path: "{{ go_stage.path }}"
+            state: absent
+          when: go_stage.path is defined
+
+    - name: Ensure the local bin directory exists
+      ansible.builtin.file:
+        path: "{{ go_bin_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Point Go commands to the managed release
+      ansible.builtin.file:
+        src: "{{ go_release_dir }}/bin/{{ item }}"
+        dest: "{{ go_bin_dir }}/{{ item }}"
+        state: link
+      loop: [go, gofmt]
+      when: not ansible_check_mode or go_release_binary.stat.exists

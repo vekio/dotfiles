@@ -1,0 +1,18 @@
+---
+- name: Find available updates for system Flatpak applications
+  ansible.builtin.command:
+    argv: [flatpak, remote-ls, --system, --app, --updates, "--columns=application"]
+  register: flatpak_updates
+  check_mode: false
+  changed_when: ansible_check_mode and (flatpak_apps | intersect(flatpak_updates.stdout_lines) | length > 0)
+  when: flatpak_apps | length > 0
+
+- name: Update managed system Flatpak applications
+  community.general.flatpak:
+    name: "{{ flatpak_apps | intersect(flatpak_updates.stdout_lines | default([])) }}"
+    method: system
+    state: latest
+  become: true
+  when:
+    - not ansible_check_mode
+    - flatpak_apps | intersect(flatpak_updates.stdout_lines | default([])) | length > 0

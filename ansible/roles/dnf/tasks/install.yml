@@ -1,0 +1,50 @@
+---
+- name: Check whether the Terra release package is installed
+  ansible.builtin.command: rpm -q --quiet terra-release
+  register: dnf_terra_release
+  check_mode: false
+  changed_when: false
+  failed_when: dnf_terra_release.rc not in [0, 1]
+
+- name: Check whether the Brave repository is configured
+  ansible.builtin.stat:
+    path: /etc/yum.repos.d/brave-browser.repo
+  register: dnf_brave_repo
+
+- name: Configure Fedora repositories and install managed packages
+  become: true
+  block:
+    - name: Install the Terra release package
+      ansible.builtin.command:
+        argv:
+          - dnf
+          - install
+          - -y
+          - --nogpgcheck
+          - "--repofrompath=terra,https://repos.fyralabs.com/terra$releasever"
+          - terra-release
+        expand_argument_vars: false
+      when: dnf_terra_release.rc == 1
+
+    - name: Configure the Brave repository
+      ansible.builtin.get_url:
+        url: https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
+        dest: /etc/yum.repos.d/brave-browser.repo
+        mode: "0644"
+      when: not dnf_brave_repo.stat.exists
+
+    - name: Install managed DNF packages
+      ansible.builtin.dnf5:
+        name: "{{ dnf_packages }}"
+        state: present
+      register: dnf_install
+      when:
+        - dnf_packages | length > 0
+        - not ansible_check_mode or (dnf_terra_release.rc == 0 and dnf_brave_repo.stat.exists)
+
+    - name: Enable the smart card socket
+      ansible.builtin.systemd_service:
+        name: pcscd.socket
+        enabled: true
+        state: started
+      when: not ansible_check_mode or (not dnf_install.changed and not (dnf_install.skipped | default(false)))

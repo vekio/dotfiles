@@ -1,0 +1,19 @@
+---
+- name: Remove explicitly listed local software
+  hosts: localhost
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: Remove explicitly listed DNF packages
+      ansible.builtin.import_role:
+        name: dnf
+        tasks_from: prune
+      tags: dnf
+
+    - name: Remove explicitly listed Flatpak applications
+      ansible.builtin.import_role:
+        name: flatpak
+        tasks_from: prune
+      tags: flatpak
+

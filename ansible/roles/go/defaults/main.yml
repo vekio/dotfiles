@@ -1,0 +1,5 @@
+---
+go_home: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/go-sdk"
+go_bin_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin"
+go_workspace: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/go"
+go_update: false

@@ -5,7 +5,26 @@
   become: false
 
   tasks:
+    - name: Install DNF packages
+      ansible.builtin.import_role:
+        name: dnf
+        tasks_from: install
+      tags: dnf
+
     - name: Install npm tools
       ansible.builtin.import_role:
         name: npm
         tasks_from: install
+      tags: npm
+
+    - name: Install Flatpak applications
+      ansible.builtin.import_role:
+        name: flatpak
+        tasks_from: install
+      tags: flatpak
+
+    - name: Install Go and Go tools
+      ansible.builtin.import_role:
+        name: go
+        tasks_from: install
+      tags: go

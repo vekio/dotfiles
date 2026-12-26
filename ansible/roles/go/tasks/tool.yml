@@ -1,0 +1,48 @@
+---
+- name: Check whether the Go tool is installed
+  ansible.builtin.stat:
+    path: "{{ go_bin_dir }}/{{ go_tool.name }}"
+    follow: true
+  register: go_tool_binary
+
+- name: Inspect the installed Go tool version
+  ansible.builtin.command:
+    argv: ["{{ go_bin_dir }}/go", version, -m, -json, "{{ go_bin_dir }}/{{ go_tool.name }}"]
+  check_mode: false
+  changed_when: false
+  register: go_tool_current
+  when: go_update and go_tool_binary.stat.exists
+
+- name: Resolve the latest module version for the Go tool
+  ansible.builtin.command:
+    argv: ["{{ go_bin_dir }}/go", list, -m, -json, "{{ go_tool.module }}@latest"]
+  environment:
+    GOPATH: "{{ go_workspace }}"
+    GOWORK: "off"
+  check_mode: false
+  changed_when: false
+  register: go_tool_latest
+  when: go_update and go_tool_binary.stat.exists
+
+- name: Install the selected Go tool version
+  vars:
+    go_tool_version: "{{ (go_tool_latest.stdout | from_json).Version if go_update else 'latest' }}"
+  when: >-
+    (not go_update and not go_tool_binary.stat.exists) or
+    (go_update and go_tool_binary.stat.exists and
+     (go_tool_current.stdout | from_json).Main.Version != go_tool_version)
+  block:
+    - name: Preview the Go tool change
+      ansible.builtin.debug:
+        msg: "Would install {{ go_tool.package }}@{{ go_tool_version }}"
+      changed_when: true
+      when: ansible_check_mode
+
+    - name: Build and install the Go tool
+      ansible.builtin.command:
+        argv: ["{{ go_bin_dir }}/go", install, "{{ go_tool.package }}@{{ go_tool_version }}"]
+      environment:
+        GOBIN: "{{ go_bin_dir }}"
+        GOPATH: "{{ go_workspace }}"
+        GOWORK: "off"
+      when: not ansible_check_mode

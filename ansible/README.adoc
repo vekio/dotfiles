@@ -1,7 +1,8 @@
 = Local installation
 
-Run from this directory with Ansible (including `community.general`) and Node.js
-with npm on your PATH. Both are provided by the repository's mise configuration.
+Run from this directory with Ansible and the `community.general` collection.
+The install playbook provisions Node.js and `pnpm12` through DNF before the
+npm role runs.
 
 [source,bash]
 ----
@@ -9,13 +10,36 @@ ansible-playbook playbooks/install.yml
 devcontainer --version
 ----
 
-The install playbook installs missing tools for the current user, with
-executables in `~/.local/bin`. Add npm tools to `inventories/host_vars/localhost.yml`.
+The npm role uses the pnpm project at `inventories/localhost/npm/` and
+publishes executables to `~/.local/bin`. Use `dotfiles pkg npm <search terms>`
+to add exact versions to `package.json` and `pnpm-lock.yaml`. The install
+playbook uses the frozen lockfile with Fedora's `pnpm12` executable. The
+update playbook resolves new versions and updates both files. The workspace
+policy delays new releases by at least one day and explicitly allows the build
+scripts used by Wrangler.
+
+To remove an npm tool, run `pnpm12 remove --lockfile-only <package>` from the
+pnpm project directory, then run `dotfiles install --tags npm`. The install
+playbook removes obsolete links to commands from that project.
 
 To update the tools in that list that are already installed, run
 `ansible-playbook playbooks/update.yml`.
 
-Pass `--check` to either playbook to preview its changes.
+Pass `--check` to a playbook to preview its changes.
 
-The playbooks call the corresponding `install` or `update` tasks in the
-`roles/npm` role.
+Ansible loads the package lists from `inventories/localhost/host_vars/localhost/`.
+In `dnf.yml`, install and update use `dnf_packages`, and prune uses
+`dnf_remove_packages`. The equivalents in `flatpak.yml` are `flatpak_apps`
+and `flatpak_remove_apps`. Use `dotfiles pkg dnf` or `dotfiles pkg flatpak`
+to copy IDs with fzf and paste them into the appropriate YAML list.
+
+The Go role downloads the latest stable Linux release from go.dev and verifies
+its SHA-256 checksum. It keeps versioned toolchains in `~/.local/share/go-sdk`
+and publishes `go`, `gofmt` and the tools listed in
+`inventories/localhost/host_vars/localhost/go.yml` to `~/.local/bin`. Each
+entry specifies its executable name, Go package path and module path. Use
+`--tags go` with install or update to run only this role.
+
+DNF and Flatpak changes apply to the system and need sudo. Ansible asks
+for the sudo password at startup. For npm-only runs, use
+`ANSIBLE_BECOME_ASK_PASS=false dotfiles install --tags npm` to skip the prompt.

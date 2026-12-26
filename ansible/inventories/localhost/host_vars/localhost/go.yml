@@ -1,0 +1,11 @@
+---
+go_tools:
+  - name: gopls
+    package: golang.org/x/tools/gopls
+    module: golang.org/x/tools/gopls
+  - name: dlv
+    package: github.com/go-delve/delve/cmd/dlv
+    module: github.com/go-delve/delve
+  - name: fabric
+    package: github.com/danielmiessler/fabric/cmd/fabric
+    module: github.com/danielmiessler/fabric

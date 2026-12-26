@@ -1,9 +1,75 @@
 ---
-- name: Install missing npm tools
-  community.general.npm:
-    name: "{{ item }}"
-    global: true
-    state: present
+- name: Ensure the local bin directory exists
+  ansible.builtin.file:
+    path: "{{ npm_prefix }}/bin"
+    state: directory
+    mode: "0755"
+
+- name: Check whether pnpm12 is available for a preview
+  ansible.builtin.command: pnpm12 --version
+  register: npm_preview_runtime
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  when: ansible_check_mode
+
+- name: Install npm tools from the pnpm lockfile
+  ansible.builtin.command:
+    argv: "{{ ['pnpm12', 'install', '--frozen-lockfile', '--reporter=append-only'] + (['--dry-run'] if ansible_check_mode else []) }}"
+    chdir: "{{ npm_project }}"
   environment:
-    NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
-  loop: "{{ npm_tools }}"
+    CI: "true"
+  register: npm_install
+  check_mode: false
+  changed_when: "'Packages:' in npm_install.stdout or 'were built:' in npm_install.stdout"
+  when: not ansible_check_mode or npm_preview_runtime.rc == 0
+
+- name: Find pnpm command shims
+  ansible.builtin.find:
+    paths: "{{ npm_project }}/node_modules/.bin"
+    file_type: any
+    excludes: ["*.cmd", "*.ps1"]
+  register: npm_shims
+  when: not ansible_check_mode
+
+- name: Check existing user commands for conflicts
+  ansible.builtin.stat:
+    path: "{{ npm_prefix }}/bin/{{ item.path | basename }}"
+    follow: false
+  loop: "{{ npm_shims.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  register: npm_user_commands
+
+- name: Refuse to replace commands outside this pnpm project
+  ansible.builtin.assert:
+    that:
+      - not item.stat.exists or (item.stat.lnk_source | default('')) == item.item.path
+    fail_msg: "Command already in use: {{ npm_prefix }}/bin/{{ npm_command_name }}"
+    quiet: true
+  loop: "{{ npm_user_commands.results }}"
+  loop_control:
+    label: "{{ npm_command_name }}"
+  vars:
+    npm_command_name: "{{ item.item.path | basename }}"
+
+- name: Publish pnpm commands in the local bin directory
+  ansible.builtin.file:
+    src: "{{ item.path }}"
+    dest: "{{ npm_prefix }}/bin/{{ item.path | basename }}"
+    state: link
+  loop: "{{ npm_shims.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Find obsolete links to this pnpm project
+  ansible.builtin.command:
+    argv: [find, "{{ npm_prefix }}/bin", -maxdepth, "1", -xtype, l, -lname, "{{ npm_project }}/node_modules/.bin/*"]
+  register: npm_obsolete_links
+  changed_when: false
+
+- name: Remove obsolete links to this pnpm project
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ npm_obsolete_links.stdout_lines | default([]) }}"

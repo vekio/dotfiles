@@ -1,0 +1,26 @@
+---
+- name: Install Flatpak on Fedora
+  ansible.builtin.dnf:
+    name: flatpak
+    state: present
+  become: true
+  register: flatpak_package
+
+- name: Manage system Flatpak applications
+  become: true
+  when: not ansible_check_mode or not flatpak_package.changed
+  block:
+    - name: Configure the system Flathub remote
+      community.general.flatpak_remote:
+        name: flathub
+        method: system
+        flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        state: present
+
+    - name: Install managed Flatpak applications
+      community.general.flatpak:
+        name: "{{ flatpak_apps }}"
+        method: system
+        remote: flathub
+        state: present
+      when: flatpak_apps | length > 0

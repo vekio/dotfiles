@@ -1,0 +1,18 @@
+---
+- name: Check for the managed Go toolchain
+  ansible.builtin.stat:
+    path: "{{ go_bin_dir }}/go"
+    follow: true
+  register: go_current
+
+- name: Install or update the Go toolchain
+  ansible.builtin.include_tasks: toolchain.yml
+  when: go_current.stat.exists == go_update
+
+- name: Manage Go tools
+  ansible.builtin.include_tasks: tool.yml
+  loop: "{{ go_tools }}"
+  loop_control:
+    loop_var: go_tool
+    label: "{{ go_tool.name }}"
+  when: not go_update or go_current.stat.exists

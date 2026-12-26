@@ -1,0 +1,5 @@
+---
+- name: Update the installed Go toolchain and tools
+  ansible.builtin.import_tasks: install.yml
+  vars:
+    go_update: true

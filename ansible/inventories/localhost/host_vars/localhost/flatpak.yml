@@ -1,0 +1,16 @@
+---
+flatpak_apps:
+  - "com.github.finefindus.eyedropper"
+  - "com.github.PintaProject.Pinta"
+  - "com.obsproject.Studio"
+  - "com.overwolf.curseforge"
+  - "com.spotify.Client"
+  - "com.usebruno.Bruno"
+  - "io.dbeaver.DBeaverCommunity"
+  - "io.github.Faugus.faugus-launcher"
+  - "io.github.getnf.embellish"
+  - "org.prismlauncher.PrismLauncher"
+  - "org.telegram.desktop"
+  - "org.videolan.VLC"
+
+flatpak_remove_apps: []

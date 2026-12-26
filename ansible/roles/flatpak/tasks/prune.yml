@@ -1,0 +1,8 @@
+---
+- name: Remove explicitly listed Flatpak applications
+  community.general.flatpak:
+    name: "{{ flatpak_remove_apps }}"
+    method: system
+    state: absent
+  become: true
+  when: flatpak_remove_apps | length > 0
