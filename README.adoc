@@ -5,17 +5,33 @@ Personal Fedora configuration managed with https://www.chezmoi.io/[chezmoi].
 == Install
 
 ----
-curl -fsSL https://git.casta.me/alberto/dotfiles/raw/branch/main/bootstrap.sh | bash
+sudo dnf install git chezmoi ansible-core ansible-collection-community-general
+chezmoi init --apply https://git.casta.me/alberto/dotfiles.git
+cd "$(chezmoi source-path)/ansible"
+ansible-playbook playbooks/install.yml
 ----
 
 == Manage software
 
-Edit the lists in `dot_local/share/dotfiles/packages/fedora/` and run
-`workstation apply` to apply them:
+After applying the dotfiles, use `dotfiles apply` to sync them with chezmoi,
+`dotfiles install` to install missing software managed by Ansible, and
+`dotfiles update` to update installed software managed by Ansible.
+Use `dotfiles install --check` or `dotfiles update --check` to preview changes.
+In interactive Fish, a successful `dotfiles apply` reloads the shell after
+the current command line finishes.
 
-* `dnf.txt` and `flatpak.txt`: packages and applications to install.
-* `dnf-remove.txt` and `flatpak-remove.txt`: packages and applications to remove
-  if installed. Flatpak lists manage the system installation.
+Use `dotfiles pkg dnf` and `dotfiles pkg flatpak` to search with fzf and
+copy IDs to your clipboard. Paste them into the install or removal list in
+`dnf.yml` or `flatpak.yml` under
+`ansible/inventories/localhost/host_vars/localhost/`.
+`dotfiles pkg npm` searches the npm registry as you type. You can also pass
+an initial query. It saves exact versions in the pnpm project's manifest and
+lockfile. Use `dotfiles prune --check` to preview
+DNF and Flatpak removals and `dotfiles prune` to apply them.
+Ansible prompts for the sudo password by default. Pass `--tags dnf`,
+`--tags flatpak`, `--tags npm` or `--tags go` to select a single role.
 
-Removing an entry from an install list does not uninstall it. Move it to the
-corresponding removal list to remove it on this and other machines.
+In Fish, `DOTFILES_DIR` defaults to the source directory configured in
+chezmoi. Set it to use a different local checkout. Chezmoi manages the home
+configuration. The software commands read `ansible/` and `npm/` directly
+from the checkout. See link:ansible/README.adoc[the Ansible guide] for details.

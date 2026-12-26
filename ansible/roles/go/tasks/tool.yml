@@ -16,9 +16,6 @@
 - name: Resolve the latest module version for the Go tool
   ansible.builtin.command:
     argv: ["{{ go_bin_dir }}/go", list, -m, -json, "{{ go_tool.module }}@latest"]
-  environment:
-    GOPATH: "{{ go_workspace }}"
-    GOWORK: "off"
   check_mode: false
   changed_when: false
   register: go_tool_latest
@@ -41,8 +38,4 @@
     - name: Build and install the Go tool
       ansible.builtin.command:
         argv: ["{{ go_bin_dir }}/go", install, "{{ go_tool.package }}@{{ go_tool_version }}"]
-      environment:
-        GOBIN: "{{ go_bin_dir }}"
-        GOPATH: "{{ go_workspace }}"
-        GOWORK: "off"
       when: not ansible_check_mode

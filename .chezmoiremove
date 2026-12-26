@@ -5,3 +5,8 @@
 .config/fabric/custom-patterns/web_answer
 .config/fabric/custom-patterns/searxng_planner
 .config/alacritty/alacritty.toml
+.local/bin/workstation
+.local/share/dotfiles/scripts/workstation.fish
+.config/mise/config.toml
+.local/bin/dotfiles-install
+.local/share/dotfiles/scripts/dotfiles-install.sh

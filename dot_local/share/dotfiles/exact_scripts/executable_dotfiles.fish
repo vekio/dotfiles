@@ -17,7 +17,9 @@ function usage
         '  apply    Apply dotfiles with chezmoi' \
         '  install  Install missing managed software' \
         '  update   Update installed managed software' \
-        '  prune    Run the prune playbook when available'
+        '  prune    Remove explicitly listed software' \
+        '  pkg dnf|flatpak      Copy package IDs to the clipboard' \
+        '  pkg npm [search]     Search and add tools to the pnpm project'
 end
 
 function require_commands
@@ -26,11 +28,20 @@ function require_commands
     end
 end
 
+function dotfiles_root
+    if test -n "$DOTFILES_DIR"
+        printf '%s\n' "$DOTFILES_DIR"
+    else
+        require_commands chezmoi
+        chezmoi source-path
+    end
+end
+
 function run_playbook --argument-names action
     set -e argv[1]
 
-    set -l source_dir (chezmoi source-path); or return 1
-    set -l ansible_dir "$source_dir/ansible"
+    set -l root (dotfiles_root); or return $status
+    set -l ansible_dir "$root/ansible"
     set -l playbook "playbooks/$action.yml"
 
     test -f "$ansible_dir/$playbook"; or die "Playbook not available: $ansible_dir/$playbook"
@@ -52,11 +63,16 @@ function main
             usage
         case apply
             require_commands chezmoi
+            set -l source_dir (dotfiles_root); or return $status
             info 'Applying dotfiles'
-            chezmoi apply $argv
+            chezmoi --source "$source_dir" apply $argv
         case install update prune
-            require_commands chezmoi
             run_playbook "$action" $argv
+        case pkg
+            set -l script_path (path resolve -- (status filename)); or return 1
+            set -l script_dir (path dirname -- "$script_path")
+            source "$script_dir/dotfiles-pkg.fish"; or return $status
+            dotfiles_pkg $argv
         case '*'
             printf 'Unknown command: %s\n\n' "$action" >&2
             usage >&2

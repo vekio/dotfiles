@@ -3,10 +3,8 @@ dnf_packages:
   - "bat"
   - "brave-origin"
   - "ca-certificates"
-  - "cascadia-code-nf-fonts"
   - "cliphist"
   - "curl"
-  - "direnv"
   - "fd-find"
   - "fido2-tools"
   - "fish"
@@ -48,3 +46,5 @@ dnf_packages:
 
 dnf_remove_packages:
   - "opensc"
+  - "direnv"
+  - "cascadia-code-nf-fonts"

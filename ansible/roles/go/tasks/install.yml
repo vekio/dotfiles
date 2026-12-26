@@ -10,7 +10,14 @@
   when: go_current.stat.exists == go_update
 
 - name: Manage Go tools
-  ansible.builtin.include_tasks: tool.yml
+  ansible.builtin.include_tasks:
+    file: tool.yml
+    apply:
+      environment:
+        GOROOT: ""
+        GOPATH: "{{ go_workspace }}"
+        GOBIN: "{{ go_bin_dir }}"
+        GOWORK: "off"
   loop: "{{ go_tools }}"
   loop_control:
     loop_var: go_tool

@@ -32,10 +32,11 @@ verified-PIN state and make Git request the signing PIN on every commit.
 OpenSC clients can probe other applications on the YubiKey through `pcscd`'s
 CCID access. That changes card state underneath `scdaemon` and can make the
 OpenPGP card unavailable until `pcscd` is restarted. This machine does not use
-OpenSC, so `dotfiles-install` removes the package declared in:
+OpenSC, so `dotfiles prune --tags dnf` removes the package listed under
+`dnf_remove_packages` in the localhost inventory.
 
 ----
-~/.local/share/dotfiles/packages/fedora/dnf-remove.txt
+ansible/inventories/localhost/host_vars/localhost/dnf.yml
 ----
 
 Removing OpenSC avoids the conflict without a custom systemd service, udev

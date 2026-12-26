@@ -1,17 +1,20 @@
 = Local installation
 
-Run from this directory with Ansible and the `community.general` collection.
+Install Fedora's `ansible-core` and
+`ansible-collection-community-general` packages.
 The install playbook provisions Node.js and `pnpm12` through DNF before the
 npm role runs.
 
 [source,bash]
 ----
+sudo dnf install ansible-core ansible-collection-community-general
+cd "$(chezmoi source-path)/ansible"
 ansible-playbook playbooks/install.yml
 devcontainer --version
 ----
 
-The npm role uses the pnpm project at `inventories/localhost/npm/` and
-publishes executables to `~/.local/bin`. Use `dotfiles pkg npm <search terms>`
+The npm role uses the pnpm project at `npm/` in the repository root and
+publishes executables to `~/.local/bin`. Use `dotfiles pkg npm`
 to add exact versions to `package.json` and `pnpm-lock.yaml`. The install
 playbook uses the frozen lockfile with Fedora's `pnpm12` executable. The
 update playbook resolves new versions and updates both files. The workspace
@@ -27,7 +30,7 @@ To update the tools in that list that are already installed, run
 
 Pass `--check` to a playbook to preview its changes.
 
-Ansible loads the package lists from `inventories/localhost/host_vars/localhost/`.
+Ansible loads the package lists from `ansible/inventories/localhost/host_vars/localhost/`.
 In `dnf.yml`, install and update use `dnf_packages`, and prune uses
 `dnf_remove_packages`. The equivalents in `flatpak.yml` are `flatpak_apps`
 and `flatpak_remove_apps`. Use `dotfiles pkg dnf` or `dotfiles pkg flatpak`
@@ -36,7 +39,7 @@ to copy IDs with fzf and paste them into the appropriate YAML list.
 The Go role downloads the latest stable Linux release from go.dev and verifies
 its SHA-256 checksum. It keeps versioned toolchains in `~/.local/share/go-sdk`
 and publishes `go`, `gofmt` and the tools listed in
-`inventories/localhost/host_vars/localhost/go.yml` to `~/.local/bin`. Each
+`ansible/inventories/localhost/host_vars/localhost/go.yml` to `~/.local/bin`. Each
 entry specifies its executable name, Go package path and module path. Use
 `--tags go` with install or update to run only this role.
 
