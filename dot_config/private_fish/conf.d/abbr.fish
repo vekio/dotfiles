@@ -16,3 +16,4 @@ abbr --command git sh show
 
 # Tools
 abbr -a j 'just'
+abbr -a v 'nvim'
