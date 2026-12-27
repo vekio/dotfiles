@@ -1,9 +1,7 @@
 ---
-- name: Update installed managed DNF packages
+- name: Upgrade all installed RPM packages
   ansible.builtin.dnf5:
-    name: "{{ dnf_packages }}"
+    name: "*"
     state: latest
-    update_only: true
     update_cache: true
   become: true
-  when: dnf_packages | length > 0

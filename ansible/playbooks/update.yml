@@ -1,11 +1,11 @@
 ---
-- name: Update installed local tools
+- name: Update the system and installed local tools
   hosts: localhost
   gather_facts: false
   become: false
 
   tasks:
-    - name: Update DNF packages
+    - name: Upgrade the Fedora system
       ansible.builtin.import_role:
         name: dnf
         tasks_from: update
