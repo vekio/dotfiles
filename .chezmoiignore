@@ -1,5 +1,7 @@
 README.adoc
 LICENSE
+docs
+docs/**
 ansible
 ansible/**
 npm

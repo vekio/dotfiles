@@ -15,7 +15,8 @@ ansible-playbook playbooks/install.yml
 
 After applying the dotfiles, use `dotfiles apply` to sync them with chezmoi,
 `dotfiles install` to install missing software managed by Ansible, and
-`dotfiles update` to update installed software managed by Ansible.
+`dotfiles update` to upgrade all installed RPM packages and update managed
+Flatpak, npm and Go tools.
 Use `dotfiles install --check` or `dotfiles update --check` to preview changes.
 In interactive Fish, a successful `dotfiles apply` reloads the shell after
 the current command line finishes.
@@ -35,3 +36,9 @@ In Fish, `DOTFILES_DIR` defaults to the source directory configured in
 chezmoi. Set it to use a different local checkout. Chezmoi manages the home
 configuration. The software commands read `ansible/` and `npm/` directly
 from the checkout. See link:ansible/README.adoc[the Ansible guide] for details.
+
+== Hardware guides
+
+* link:docs/gpg-yubikey.adoc[GPG and YubiKey smartcard]
+* link:docs/luks-fido2.adoc[LUKS unlock with YubiKey/FIDO2]
+* link:docs/nvidia.adoc[NVIDIA driver on Fedora] via `dotfiles nvidia`

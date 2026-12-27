@@ -16,8 +16,9 @@ function usage
         'Commands:' \
         '  apply    Apply dotfiles with chezmoi' \
         '  install  Install missing managed software' \
-        '  update   Update installed managed software' \
+        '  update   Upgrade the Fedora system and update managed tools' \
         '  prune    Remove explicitly listed software' \
+        '  nvidia   Configure the NVIDIA driver and container toolkit' \
         '  pkg dnf|flatpak      Copy package IDs to the clipboard' \
         '  pkg npm [search]     Search and add tools to the pnpm project'
 end
@@ -66,7 +67,7 @@ function main
             set -l source_dir (dotfiles_root); or return $status
             info 'Applying dotfiles'
             chezmoi --source "$source_dir" apply $argv
-        case install update prune
+        case install update prune nvidia
             run_playbook "$action" $argv
         case pkg
             set -l script_path (path resolve -- (status filename)); or return 1

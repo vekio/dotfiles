@@ -13,3 +13,12 @@
 .config/vek/ignore/templates/go.gitignore
 .config/fish/conf.d/functions.fish
 .config/fish/conf.d/xdg-user-dirs.fish
+.local/bin/secrets
+.local/bin/dotfiles-gpg-card-check
+.local/share/dotfiles/scripts/secrets.sh
+.local/share/dotfiles/scripts/dotfiles-gpg-card-check.sh
+.local/share/dotfiles/docs/gpg-yubikey.adoc
+.local/share/dotfiles/docs/luks-fido2.adoc
+.local/share/dotfiles/docs/nvidia.adoc
+.local/bin/dotfiles-nvidia
+.local/share/dotfiles/scripts/dotfiles-nvidia.sh
