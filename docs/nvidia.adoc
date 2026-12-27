@@ -3,35 +3,37 @@
 NVIDIA setup is optional and machine-specific. It is not part of the default
 dotfiles install flow.
 
-== Optional script
+== Optional Ansible playbook
 
 Run:
 
 ----
-dotfiles-nvidia
+dotfiles nvidia --check
+dotfiles nvidia
 ----
 
-The script:
+The playbook is `ansible/playbooks/nvidia.yml`. It:
 
 * requires Fedora
+* checks for an NVIDIA graphics controller using `lspci` from `pciutils`
+* checks Secure Boot with `mokutil` on UEFI systems
 * configures RPM Fusion free and nonfree when missing
-* checks for an NVIDIA GPU with `lspci`
-* aborts if Secure Boot appears enabled
 * installs the RPM Fusion NVIDIA packages
 * installs NVIDIA Container Toolkit
-* enables NVIDIA CDI refresh units for Podman GPU access
+* enables NVIDIA CDI refresh for Podman GPU access after reboot
 * runs `akmods --force`
 * regenerates initramfs
 
-Use `--force` only when you understand why the checks failed:
+On systems with Secure Boot enabled, prepare module signing and enroll the
+signing key before allowing the playbook to proceed:
 
 ----
-dotfiles-nvidia --force
+dotfiles nvidia -e nvidia_secure_boot_configured=true
 ----
 
 == Manual equivalent
 
-The script configures RPM Fusion automatically. For a manual installation,
+For a manual installation,
 configure RPM Fusion first, then:
 
 ----
@@ -63,4 +65,5 @@ podman run --rm \
 == Secure Boot
 
 If Secure Boot is enabled, unsigned NVIDIA kernel modules will not load unless
-you handle module signing. The optional script aborts in this case by default.
+you handle module signing. The playbook requires explicit confirmation in this case.
+See https://rpmfusion.org/Howto/Secure%20Boot[RPM Fusion's Secure Boot guide].
