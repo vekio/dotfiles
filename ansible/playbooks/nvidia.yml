@@ -1,0 +1,11 @@
+---
+- name: Configure NVIDIA on Fedora
+  hosts: localhost
+  gather_subset:
+    - "!all"
+    - "!min"
+    - distribution
+  become: true
+
+  roles:
+    - nvidia

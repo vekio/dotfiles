@@ -1,0 +1,100 @@
+---
+- name: Require Fedora for the NVIDIA installation
+  ansible.builtin.assert:
+    that: ansible_facts.distribution == 'Fedora'
+    fail_msg: This role installs RPM Fusion packages for Fedora.
+
+- name: Detect NVIDIA PCI devices
+  ansible.builtin.command:
+    argv: [lspci, -Dn, -d, "10de:"]
+  register: nvidia_pci_devices
+  check_mode: false
+  changed_when: false
+
+- name: Require an NVIDIA graphics controller
+  ansible.builtin.assert:
+    that: nvidia_pci_devices.stdout is search('(?m)^[0-9a-fA-F:.]+ +03[0-9a-fA-F]{2}:')
+    fail_msg: No NVIDIA graphics controller was detected by lspci.
+
+- name: Check whether the system booted with UEFI
+  ansible.builtin.stat:
+    path: /sys/firmware/efi
+  register: nvidia_efi
+
+- name: Read Secure Boot status on UEFI systems
+  ansible.builtin.command: mokutil --sb-state
+  environment:
+    LC_ALL: C
+  register: nvidia_secure_boot
+  check_mode: false
+  changed_when: false
+  when: nvidia_efi.stat.exists
+
+- name: Verify that Secure Boot is compatible with the module setup
+  ansible.builtin.assert:
+    that: nvidia_secure_boot_configured | bool or 'secureboot disabled' in (nvidia_secure_boot.stdout | lower)
+    fail_msg: Configure module signing before proceeding with Secure Boot enabled. See docs/nvidia.adoc.
+  when: nvidia_efi.stat.exists
+
+- name: Check for RPM Fusion release packages
+  ansible.builtin.command: rpm -q --quiet rpmfusion-free-release rpmfusion-nonfree-release
+  register: nvidia_rpmfusion
+  check_mode: false
+  changed_when: false
+  failed_when: nvidia_rpmfusion.rc not in [0, 1]
+
+- name: Check for the NVIDIA Container Toolkit repository
+  ansible.builtin.stat:
+    path: /etc/yum.repos.d/nvidia-container-toolkit.repo
+  register: nvidia_toolkit_repo
+
+- name: Enable RPM Fusion
+  ansible.builtin.dnf5:
+    name:
+      - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts.distribution_major_version }}.noarch.rpm"
+      - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts.distribution_major_version }}.noarch.rpm"
+    state: present
+  when: nvidia_rpmfusion.rc == 1
+
+- name: Install NVIDIA driver packages
+  ansible.builtin.dnf5:
+    name:
+      - akmod-nvidia
+      - xorg-x11-drv-nvidia-cuda
+      - nvidia-settings
+    state: present
+  when: not ansible_check_mode or nvidia_rpmfusion.rc == 0
+
+- name: Configure the NVIDIA Container Toolkit repository
+  ansible.builtin.get_url:
+    url: https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+    dest: /etc/yum.repos.d/nvidia-container-toolkit.repo
+    mode: "0644"
+  when: not nvidia_toolkit_repo.stat.exists
+
+- name: Install NVIDIA Container Toolkit
+  ansible.builtin.dnf5:
+    name: nvidia-container-toolkit
+    state: present
+  register: nvidia_toolkit
+  when: not ansible_check_mode or nvidia_toolkit_repo.stat.exists
+
+- name: Prepare the NVIDIA driver for boot
+  when: not ansible_check_mode
+  block:
+    - name: Build NVIDIA kernel modules
+      ansible.builtin.command: akmods --force
+
+    - name: Rebuild the initramfs
+      ansible.builtin.command: dracut --force
+
+- name: Enable NVIDIA CDI refresh units
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    # Run the oneshot service at boot, when the new driver can load.
+    state: "{{ 'started' if item == 'nvidia-cdi-refresh.path' else omit }}"
+  loop:
+    - nvidia-cdi-refresh.path
+    - nvidia-cdi-refresh.service
+  when: not ansible_check_mode or (nvidia_toolkit_repo.stat.exists and not nvidia_toolkit.changed)
