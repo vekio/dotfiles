@@ -1,12 +1,6 @@
-if not status is-interactive
-    return
-end
+status is-interactive; or return
 
-function mkcd
-    test (count $argv) -eq 1; or return 2
-    mkdir -p -- $argv[1]; and cd -- $argv[1]
-end
-
+# Reload the interactive shell after applying changes through chezmoi.
 function dotfiles
     command dotfiles $argv; or return $status
     test "$argv[1]" = apply; or return 0

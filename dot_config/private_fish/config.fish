@@ -1,2 +1,2 @@
-# Fish loads conf.d snippets before this file. Keep per-tool setup there and
-# reserve config.fish for shell-wide coordination that must run last.
+# Keep startup snippets in conf.d and autoloaded commands in functions.
+# Fish reads this file after conf.d.

@@ -1,10 +1,4 @@
-if not status is-interactive
-    return
-end
-
-if not command -q fzf
-    return
-end
+status is-interactive; and command -q fzf; or return
 
 set -gx FZF_DEFAULT_OPTS '
     --height=40%
@@ -14,6 +8,7 @@ set -gx FZF_DEFAULT_OPTS '
     --info=inline
 '
 
+# Use fd for file selection and bat for the Ctrl-T preview when available.
 if command -q fd
     set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
     set -gx FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"

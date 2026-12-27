@@ -1,15 +1,8 @@
-if not status is-interactive
-    return
-end
+status is-interactive; or return
 
 # GPG
 if command -q gpgconf
     gpgconf --launch gpg-agent >/dev/null 2>&1
-end
-
-# Environment
-if command -q direnv
-    direnv hook fish | source
 end
 
 # Prompt

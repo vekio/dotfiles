@@ -176,8 +176,7 @@
       },
       "default_config_options": {
         "model": "gpt-6.2-sol",
-        "reasoning_effort": "medium",
-        "mode": "auto"
+        "reasoning_effort": "medium"
       },
       "type": "registry"
     }

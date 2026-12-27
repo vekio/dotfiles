@@ -10,3 +10,6 @@
 .config/mise/config.toml
 .local/bin/dotfiles-install
 .local/share/dotfiles/scripts/dotfiles-install.sh
+.config/vek/ignore/templates/go.gitignore
+.config/fish/conf.d/functions.fish
+.config/fish/conf.d/xdg-user-dirs.fish

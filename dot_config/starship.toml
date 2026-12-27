@@ -26,28 +26,6 @@ format = "[$path]($style)[$read_only]($read_only_style)"
 repo_root_style = "purple"
 repo_root_format = "[$repo_root]($repo_root_style)[$read_only]($read_only_style)"
 
-# Worktree prefix disabled. To restore it, uncomment this module and add
-# ${custom.worktree} before $directory in the top-level format.
-# [custom.worktree]
-# description = "Repository name for linked Git worktrees"
-# require_repo = true
-# when = true
-# shell = ["sh"]
-# format = "([$output/]($style))"
-# style = "purple"
-# command = '''
-# root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-# [ -f "$root/.git" ] || exit 0
-# common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
-# git_dir=$(git rev-parse --absolute-git-dir 2>/dev/null) || exit 0
-# [ "$git_dir" != "$common" ] || exit 0
-# case "${common##*/}" in
-#     .git|.bare) repo=${common%/*} ;;
-#     *) repo=$common ;;
-# esac
-# printf '%s' "${repo##*/}"
-# '''
-
 [git_branch]
 style = "cyan"
 format = '[$symbol$branch]($style)'

@@ -1,15 +1,6 @@
-if not status is-interactive
-    return
-end
+status is-interactive; and not set -q TMUX; and command -q tmux; or return
 
-if set -q TMUX
-    return
-end
-
-if not command -q tmux
-    return
-end
-
+# Leave terminal panes in editors attached to their own shell.
 if set -q TERM_PROGRAM
     switch $TERM_PROGRAM
         case vscode zed

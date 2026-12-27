@@ -1,6 +1,4 @@
-if not status is-interactive
-    return
-end
+status is-interactive; or return
 
 # Navigation
 alias dl='cd ~/Downloads'
